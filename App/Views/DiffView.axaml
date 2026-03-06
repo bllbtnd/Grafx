@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Grafx.App.ViewModels"
+             xmlns:models="using:Grafx.Core.Models"
+             xmlns:controls="using:Grafx.App.Controls"
+             x:Class="Grafx.App.Views.DiffView"
+             x:DataType="vm:DiffViewModel"
+             Background="#14142A">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- File list -->
+        <Border Grid.Row="0" Background="#1A1A2A" Padding="4"
+                BorderThickness="0,0,0,1" BorderBrush="#2A2A3A" MaxHeight="120">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Files}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:FileDiff">
+                            <Border Padding="6,3" Cursor="Hand">
+                                <Border.Styles>
+                                    <Style Selector="Border:pointerover">
+                                        <Setter Property="Background" Value="#2A2A4A" />
+                                    </Style>
+                                </Border.Styles>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="+" Foreground="#7ED321" IsVisible="{Binding IsNew}" FontSize="11" />
+                                    <TextBlock Text="-" Foreground="#D0021B" IsVisible="{Binding IsDeleted}" FontSize="11" />
+                                    <TextBlock Text="~" Foreground="#F5A623"
+                                               IsVisible="{Binding IsRenamed}" FontSize="11" />
+                                    <TextBlock Text="{Binding NewPath}" Foreground="#C0C0D0" FontSize="12"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="[binary]" Foreground="#808090" FontSize="10"
+                                               IsVisible="{Binding IsBinary}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Diff content -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto">
+            <controls:DiffCanvas DataContext="{Binding}" />
+        </ScrollViewer>
+
+    </Grid>
+
+</UserControl>

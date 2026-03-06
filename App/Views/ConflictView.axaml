@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Grafx.App.ViewModels"
+             xmlns:models="using:Grafx.Core.Models"
+             x:Class="Grafx.App.Views.ConflictView"
+             x:DataType="vm:ConflictViewModel"
+             Background="#14142A">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="#3D1A1A" Padding="8,6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="MERGE CONFLICTS" Foreground="#E07070" FontWeight="SemiBold" FontSize="12" />
+                <TextBlock Foreground="#A0A0A0" FontSize="11">
+                    <TextBlock.Text>
+                        <MultiBinding StringFormat="{}{0}/{1} resolved">
+                            <Binding Path="ResolvedCount" />
+                            <Binding Path="TotalCount" />
+                        </MultiBinding>
+                    </TextBlock.Text>
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <!-- File list -->
+        <Border Grid.Row="1" Background="#1A1A2A" Padding="4" MaxHeight="80">
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Files}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:ConflictFile">
+                            <Border Padding="6,3">
+                                <TextBlock Text="{Binding Path}" Foreground="#E07070" FontSize="12" />
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Three-panel conflict editor -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*">
+
+            <!-- Ours -->
+            <Border Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="#2A2A3A">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="#1A2A1A" Padding="6,4">
+                        <TextBlock Text="OURS" Foreground="#7ED321" FontSize="11" FontWeight="SemiBold" />
+                    </Border>
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding SelectedFile.Chunks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:ConflictChunk">
+                                    <Border Padding="4" Background="#1A2A1A" Margin="0,2" CornerRadius="3">
+                                        <StackPanel>
+                                            <ItemsControl ItemsSource="{Binding OursLines}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TextBlock Text="{Binding}"
+                                                                   FontFamily="Courier New, Courier, monospace"
+                                                                   FontSize="11"
+                                                                   Foreground="#A0D0A0"
+                                                                   TextWrapping="NoWrap" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Button Content="Accept Ours"
+                                                    Command="{Binding $parent[UserControl].((vm:ConflictViewModel)DataContext).AcceptOursCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Margin="0,4,0,0" Padding="4,2" FontSize="10"
+                                                    Background="#2A4A2A" Foreground="#7ED321" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Result (center) -->
+            <Border Grid.Column="1" BorderThickness="0,0,1,0" BorderBrush="#2A2A3A">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="#2A2A1A" Padding="6,4">
+                        <TextBlock Text="RESULT" Foreground="#F5A623" FontSize="11" FontWeight="SemiBold" />
+                    </Border>
+                    <ScrollViewer Grid.Row="1">
+                        <TextBox Text="{Binding ResultContent}"
+                                 Background="#1A1A12"
+                                 Foreground="#D0D0A0"
+                                 FontFamily="Courier New, Courier, monospace"
+                                 FontSize="11"
+                                 AcceptsReturn="True"
+                                 TextWrapping="NoWrap"
+                                 BorderThickness="0" />
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Theirs -->
+            <Border Grid.Column="2">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Background="#2A1A1A" Padding="6,4">
+                        <TextBlock Text="THEIRS" Foreground="#E07070" FontSize="11" FontWeight="SemiBold" />
+                    </Border>
+                    <ScrollViewer Grid.Row="1">
+                        <ItemsControl ItemsSource="{Binding SelectedFile.Chunks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:ConflictChunk">
+                                    <Border Padding="4" Background="#2A1A1A" Margin="0,2" CornerRadius="3">
+                                        <StackPanel>
+                                            <ItemsControl ItemsSource="{Binding TheirsLines}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate x:DataType="x:String">
+                                                        <TextBlock Text="{Binding}"
+                                                                   FontFamily="Courier New, Courier, monospace"
+                                                                   FontSize="11"
+                                                                   Foreground="#D0A0A0"
+                                                                   TextWrapping="NoWrap" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Button Content="Accept Theirs"
+                                                    Command="{Binding $parent[UserControl].((vm:ConflictViewModel)DataContext).AcceptTheirsCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Margin="0,4,0,0" Padding="4,2" FontSize="10"
+                                                    Background="#4A2A2A" Foreground="#E07070" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+        </Grid>
+
+        <!-- Actions -->
+        <Border Grid.Row="3" Background="#1A1A2A" Padding="8,6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Mark Resolved" Command="{Binding MarkResolvedCommand}"
+                        Background="#2A4A2A" Foreground="#7ED321" Padding="8,4" FontSize="12" />
+            </StackPanel>
+        </Border>
+
+    </Grid>
+
+</UserControl>

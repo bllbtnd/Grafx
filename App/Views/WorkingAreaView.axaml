@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Grafx.App.ViewModels"
+             xmlns:models="using:Grafx.Core.Models"
+             x:Class="Grafx.App.Views.WorkingAreaView"
+             x:DataType="vm:WorkingAreaViewModel"
+             Background="#16162A">
+
+    <Grid ColumnDefinitions="*,*,180">
+
+        <!-- Unstaged -->
+        <Border Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="#2A2A3A">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Background="#1A1A2A" Padding="6,4">
+                    <TextBlock Text="UNSTAGED" Foreground="#A0A0B0" FontSize="11" FontWeight="SemiBold" />
+                </Border>
+                <ScrollViewer Grid.Row="1">
+                    <ItemsControl ItemsSource="{Binding UnstagedFiles}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:WorkingFileStatus">
+                                <Border Padding="4,3">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding Path}" Foreground="#C0C0D0" FontSize="11"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <Button Grid.Column="1" Content="+"
+                                                Command="{Binding $parent[UserControl].((vm:WorkingAreaViewModel)DataContext).StageFileCommand}"
+                                                CommandParameter="{Binding}"
+                                                Padding="4,1" FontSize="10"
+                                                Background="#2A4A2A" Foreground="#7ED321" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Staged -->
+        <Border Grid.Column="1" BorderThickness="0,0,1,0" BorderBrush="#2A2A3A">
+            <Grid RowDefinitions="Auto,*">
+                <Border Grid.Row="0" Background="#1A1A2A" Padding="6,4">
+                    <TextBlock Text="STAGED" Foreground="#7ED321" FontSize="11" FontWeight="SemiBold" />
+                </Border>
+                <ScrollViewer Grid.Row="1">
+                    <ItemsControl ItemsSource="{Binding StagedFiles}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="models:WorkingFileStatus">
+                                <Border Padding="4,3">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding Path}" Foreground="#C0D0C0" FontSize="11"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <Button Grid.Column="1" Content="-"
+                                                Command="{Binding $parent[UserControl].((vm:WorkingAreaViewModel)DataContext).UnstageFileCommand}"
+                                                CommandParameter="{Binding}"
+                                                Padding="4,1" FontSize="10"
+                                                Background="#4A2A2A" Foreground="#E07070" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- Commit -->
+        <Grid Grid.Column="2" RowDefinitions="*,Auto">
+            <TextBox Grid.Row="0"
+                     Text="{Binding CommitMessage}"
+                     Watermark="Commit message..."
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     Background="#1A1A2A"
+                     Foreground="#D0D0E0"
+                     FontSize="12"
+                     BorderThickness="0"
+                     Padding="8" />
+            <Button Grid.Row="1"
+                    Content="Commit"
+                    Command="{Binding CommitAsyncCommand}"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Background="#4A9EF5"
+                    Foreground="White"
+                    Padding="8,6"
+                    FontSize="12" />
+        </Grid>
+
+    </Grid>
+
+</UserControl>

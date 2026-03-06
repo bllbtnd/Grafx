@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Grafx.App.ViewModels"
+             xmlns:controls="using:Grafx.App.Controls"
+             x:Class="Grafx.App.Views.GraphView"
+             x:DataType="vm:GraphViewModel"
+             Background="#12121C">
+
+    <Grid RowDefinitions="*">
+        <ScrollViewer Name="GraphScroll"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+            <controls:GraphCanvas Name="Canvas"
+                                  DataContext="{Binding}"
+                                  Height="{Binding TotalHeight}"
+                                  HorizontalAlignment="Stretch" />
+        </ScrollViewer>
+    </Grid>
+
+</UserControl>

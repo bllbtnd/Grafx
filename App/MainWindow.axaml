@@ -1,0 +1,151 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Grafx.App.ViewModels"
+        xmlns:core="using:Grafx.Core.Models"
+        xmlns:views="using:Grafx.App.Views"
+        xmlns:controls="using:Grafx.App.Controls"
+        x:Class="Grafx.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Grafx"
+        Width="1400"
+        Height="900"
+        MinWidth="900"
+        MinHeight="600"
+        Background="#12121C">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="#1A1A2A" Padding="8,6" BorderThickness="0,0,0,1" BorderBrush="#2A2A3A">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Button Classes="toolbar-btn" Click="OnOpenRepoClick">Open</Button>
+                <Separator Width="1" Background="#3A3A4A" Margin="4,0" />
+                <Button Classes="toolbar-btn" Command="{Binding FetchAsyncCommand}">Fetch</Button>
+                <Button Classes="toolbar-btn" Command="{Binding PullAsyncCommand}">Pull</Button>
+                <Button Classes="toolbar-btn" Command="{Binding PushAsyncCommand}">Push</Button>
+                <Separator Width="1" Background="#3A3A4A" Margin="4,0" />
+                <Button Classes="toolbar-btn" Command="{Binding StashAsyncCommand}">Stash</Button>
+                <Button Classes="toolbar-btn" Command="{Binding StashPopCommand}">Pop</Button>
+                <Separator Width="1" Background="#3A3A4A" Margin="4,0" />
+                <TextBlock VerticalAlignment="Center" Foreground="#A0A0B0" FontSize="12"
+                           Text="{Binding RepositoryName}" Margin="4,0" />
+                <TextBlock VerticalAlignment="Center" Foreground="#4A9EF5" FontSize="12"
+                           Text="{Binding CurrentBranch}" Margin="4,0" />
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"
+                             Width="60" Height="4" Margin="8,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Main content -->
+        <Grid Grid.Row="1" ColumnDefinitions="220,*,340">
+
+            <!-- Left sidebar -->
+            <Border Grid.Column="0" Background="#16162A" BorderThickness="0,0,1,0" BorderBrush="#2A2A3A">
+                <ScrollViewer>
+                    <StackPanel Spacing="0">
+
+                        <!-- Repo info -->
+                        <Border Padding="12,10" Background="#1E1E30">
+                            <StackPanel>
+                                <TextBlock Text="{Binding RepositoryName}"
+                                           FontWeight="SemiBold" Foreground="#E0E0F0" FontSize="13" />
+                                <TextBlock Text="{Binding RepositoryPath}"
+                                           Foreground="#606070" FontSize="10"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Local branches -->
+                        <Border Padding="8,6" Background="#1A1A2A">
+                            <TextBlock Text="LOCAL BRANCHES" Classes="sidebar-title" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Branches}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:BranchInfo">
+                                    <Border Padding="8,3">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                                <TextBlock Text="{Binding Name}"
+                                                           FontSize="12"
+                                                           Foreground="#C0C0D0" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3">
+                                                <TextBlock Text="{Binding AheadBy, StringFormat='↑{0}'}"
+                                                           Foreground="#7ED321" FontSize="10" />
+                                                <TextBlock Text="{Binding BehindBy, StringFormat='↓{0}'}"
+                                                           Foreground="#F5A623" FontSize="10" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Stashes -->
+                        <Border Padding="8,6" Background="#1A1A2A" Margin="0,8,0,0">
+                            <TextBlock Text="STASHES" Classes="sidebar-title" />
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Stashes}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="core:StashInfo">
+                                    <Border Padding="8,3">
+                                        <TextBlock Text="{Binding Message}"
+                                                   Foreground="#C0C0D0" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Center: Graph + Commit detail + Working area -->
+            <Grid Grid.Column="1" RowDefinitions="*,Auto,180">
+
+                <!-- Commit graph -->
+                <views:GraphView Grid.Row="0" DataContext="{Binding GraphViewModel}" />
+
+                <!-- Commit detail -->
+                <Border Grid.Row="1" Background="#1A1A2A" Padding="12,8"
+                        BorderThickness="0,1,0,1" BorderBrush="#2A2A3A"
+                        IsVisible="{Binding SelectedCommit, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding SelectedCommit.Message}"
+                                   FontWeight="SemiBold" Foreground="#E0E0F0"
+                                   TextWrapping="Wrap" FontSize="13" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <TextBlock Text="{Binding SelectedCommit.Author}" Foreground="#A0A0C0" FontSize="11" />
+                            <TextBlock Text="{Binding SelectedCommit.AuthorDate, StringFormat='{}{0:MMM dd, yyyy HH:mm}'}"
+                                       Foreground="#606070" FontSize="11" />
+                            <TextBlock Text="{Binding SelectedCommit.ShortSha}"
+                                       Foreground="#4A9EF5" FontFamily="Courier New"
+                                       FontSize="11" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Working area -->
+                <views:WorkingAreaView Grid.Row="2" DataContext="{Binding WorkingAreaViewModel}" />
+
+            </Grid>
+
+            <!-- Right panel -->
+            <Grid Grid.Column="2" Background="#14142A">
+                <views:DiffView DataContext="{Binding DiffViewModel}"
+                                IsVisible="{Binding IsDiffViewVisible}" />
+                <views:ConflictView DataContext="{Binding ConflictViewModel}"
+                                    IsVisible="{Binding IsConflictViewVisible}" />
+            </Grid>
+
+        </Grid>
+
+        <!-- Status bar -->
+        <Border Grid.Row="2" Background="#0E0E1E" Padding="8,3" BorderThickness="0,1,0,0" BorderBrush="#2A2A3A">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="#808090" FontSize="11" />
+        </Border>
+
+    </Grid>
+
+</Window>

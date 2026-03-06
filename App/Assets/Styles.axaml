@@ -1,0 +1,106 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="TextBlock.branch-local">
+        <Setter Property="Foreground" Value="#4A9EF5" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TextBlock.branch-remote">
+        <Setter Property="Foreground" Value="#F5A623" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TextBlock.tag">
+        <Setter Property="Foreground" Value="#7ED321" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+
+    <Style Selector="Border.diff-addition">
+        <Setter Property="Background" Value="#1A3D2B" />
+    </Style>
+
+    <Style Selector="Border.diff-deletion">
+        <Setter Property="Background" Value="#3D1A1A" />
+    </Style>
+
+    <Style Selector="Border.diff-context">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="Border.diff-header">
+        <Setter Property="Background" Value="#1A2A3D" />
+    </Style>
+
+    <Style Selector="TextBlock.diff-addition">
+        <Setter Property="Foreground" Value="#7EC99E" />
+        <Setter Property="FontFamily" Value="Courier New, Courier, monospace" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TextBlock.diff-deletion">
+        <Setter Property="Foreground" Value="#E07070" />
+        <Setter Property="FontFamily" Value="Courier New, Courier, monospace" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TextBlock.diff-context">
+        <Setter Property="Foreground" Value="#A0A0A0" />
+        <Setter Property="FontFamily" Value="Courier New, Courier, monospace" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="TextBlock.diff-header">
+        <Setter Property="Foreground" Value="#79B8FF" />
+        <Setter Property="FontFamily" Value="Courier New, Courier, monospace" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="ListBoxItem.commit-item">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <Style Selector="ListBoxItem.commit-item:selected">
+        <Setter Property="Background" Value="#2A4060" />
+    </Style>
+
+    <Style Selector="Border.sidebar-section">
+        <Setter Property="Background" Value="#1E1E2E" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <Style Selector="TextBlock.sidebar-title">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#808090" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+    </Style>
+
+    <Style Selector="Button.toolbar-btn">
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="Background" Value="#2A2A3A" />
+        <Setter Property="Foreground" Value="#D0D0E0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="Button.action-btn">
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="Background" Value="#4A9EF5" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="Button.danger-btn">
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="Background" Value="#D0021B" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+</Styles>
