@@ -9,10 +9,12 @@
     <Grid RowDefinitions="*">
         <ScrollViewer Name="GraphScroll"
                       HorizontalScrollBarVisibility="Disabled"
-                      VerticalScrollBarVisibility="Auto">
+                      VerticalScrollBarVisibility="Auto"
+                      ScrollChanged="OnScrollChanged">
             <controls:GraphCanvas Name="Canvas"
                                   DataContext="{Binding}"
                                   Height="{Binding TotalHeight}"
+                                  MinHeight="100"
                                   HorizontalAlignment="Stretch" />
         </ScrollViewer>
     </Grid>
