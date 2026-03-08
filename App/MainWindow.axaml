@@ -13,6 +13,7 @@
         MinHeight="600"
         Background="#12121C">
 
+    <Panel>
     <Grid RowDefinitions="Auto,*,Auto">
 
         <!-- Toolbar -->
@@ -23,6 +24,8 @@
                 <Button Classes="toolbar-btn" Command="{Binding FetchCommand}">Fetch</Button>
                 <Button Classes="toolbar-btn" Command="{Binding PullCommand}">Pull</Button>
                 <Button Classes="toolbar-btn" Command="{Binding PushCommand}">Push</Button>
+                <Separator Width="1" Background="#3A3A4A" Margin="4,0" />
+                <Button Classes="toolbar-btn" Command="{Binding ShowCreateBranchCommand}">+ Branch</Button>
                 <Separator Width="1" Background="#3A3A4A" Margin="4,0" />
                 <Button Classes="toolbar-btn" Command="{Binding StashCommand}">Stash</Button>
                 <Button Classes="toolbar-btn" Command="{Binding StashPopCommand}">Pop</Button>
@@ -150,4 +153,11 @@
 
     </Grid>
 
+    <!-- Create branch overlay -->
+    <Panel IsVisible="{Binding CreateBranchViewModel.IsVisible}"
+           Background="#80000014">
+        <views:CreateBranchView DataContext="{Binding CreateBranchViewModel}" />
+    </Panel>
+
+    </Panel>
 </Window>

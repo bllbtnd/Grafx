@@ -29,6 +29,7 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private string _patInput = "";
     [ObservableProperty] private bool _isPatDialogVisible;
     [ObservableProperty] private string _remoteUsername = "";
+    [ObservableProperty] private CreateBranchViewModel _createBranchViewModel;
 
     public ObservableCollection<BranchInfo> Branches { get; } = [];
     public ObservableCollection<StashInfo> Stashes { get; } = [];
@@ -38,10 +39,12 @@ public partial class MainWindowViewModel : ObservableObject
         GraphViewModel = new GraphViewModel();
         DiffViewModel = new DiffViewModel();
         ConflictViewModel = new ConflictViewModel();
+        CreateBranchViewModel = new CreateBranchViewModel(_repo);
         WorkingAreaViewModel = new WorkingAreaViewModel(_repo);
 
         GraphViewModel.CommitSelected += OnCommitSelected;
         WorkingAreaViewModel.StatusChanged += async () => await RefreshStatusAsync();
+        CreateBranchViewModel.Created += async () => await RefreshAllAsync();
     }
 
     public async Task OpenRepositoryAsync(IStorageFolder? folder)
@@ -151,6 +154,12 @@ public partial class MainWindowViewModel : ObservableObject
     private async Task OpenRepository()
     {
         StatusMessage = "Select a repository folder.";
+    }
+
+    [RelayCommand]
+    private void ShowCreateBranch()
+    {
+        CreateBranchViewModel.Show(SelectedCommit?.Sha);
     }
 
     [RelayCommand]
