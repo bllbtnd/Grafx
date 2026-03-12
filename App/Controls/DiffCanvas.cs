@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Grafx.App.ViewModels;
+using Grafx.Core.Diff;
 using Grafx.Core.Models;
 
 namespace Grafx.App.Controls;
@@ -92,18 +93,23 @@ public class DiffCanvas : Control
             }
 
             var contentX = line.Type == DiffLineType.Header ? 4 : LineNumWidth;
-            var content = prefix + line.Content;
 
-            var ft = new FormattedText(content,
+            context.DrawText(new FormattedText(prefix,
                 System.Globalization.CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight,
-                monoTypeface,
-                FontSize,
-                new SolidColorBrush(fgColor));
+                monoTypeface, FontSize,
+                new SolidColorBrush(fgColor)), new Point(contentX, y + 2));
 
-            ft.MaxTextWidth = Math.Max(10, Bounds.Width - contentX - 4);
-            ft.MaxLineCount = 1;
-            context.DrawText(ft, new Point(contentX, y + 2));
+            var textOffsetX = contentX + 10;
+            context.DrawText(new FormattedText(line.Content,
+                System.Globalization.CultureInfo.CurrentCulture,
+                FlowDirection.LeftToRight,
+                monoTypeface, FontSize,
+                new SolidColorBrush(fgColor))
+            {
+                MaxTextWidth = Math.Max(10, Bounds.Width - textOffsetX - 4),
+                MaxLineCount = 1
+            }, new Point(textOffsetX, y + 2));
         }
     }
 }
