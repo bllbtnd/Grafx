@@ -191,11 +191,19 @@ public static class GraphBuilder
         {
             var commit = commits[i];
             if (!lanes.TryGetValue(commit.Sha, out var fromLane)) continue;
-            foreach (var parent in commit.Parents)
+
+            var parents = commit.Parents.ToList();
+            for (var pi = 0; pi < parents.Count; pi++)
             {
+                var parent = parents[pi];
                 if (!shaToRow.TryGetValue(parent.Sha, out var parentRow)) continue;
                 if (!lanes.TryGetValue(parent.Sha, out var toLane)) continue;
-                edges.Add(new GraphEdge(i, fromLane, parentRow, toLane, fromLane % LaneColors.Length));
+
+                var colorIndex = pi == 0
+                    ? fromLane % LaneColors.Length
+                    : toLane % LaneColors.Length;
+
+                edges.Add(new GraphEdge(i, fromLane, parentRow, toLane, colorIndex));
             }
         }
         return edges;
