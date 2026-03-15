@@ -65,18 +65,28 @@
                         <ItemsControl ItemsSource="{Binding Branches}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="core:BranchInfo">
-                                    <Border Padding="8,3">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <TextBlock Text="{Binding Name}"
-                                                           FontSize="12"
-                                                           Foreground="#C0C0D0" />
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3">
+                                    <Border Padding="8,3" Cursor="Hand">
+                                        <Border.Styles>
+                                            <Style Selector="Border:pointerover">
+                                                <Setter Property="Background" Value="#252540" />
+                                            </Style>
+                                        </Border.Styles>
+                                        <Grid ColumnDefinitions="12,*,Auto">
+                                            <Ellipse Grid.Column="0" Width="6" Height="6"
+                                                     Fill="#4A9EF5" VerticalAlignment="Center"
+                                                     IsVisible="{Binding IsHead}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                       FontSize="12"
+                                                       FontWeight="{Binding IsHead, Converter={StaticResource BoolToFontWeight}}"
+                                                       Foreground="{Binding IsHead, Converter={StaticResource BoolToHeadColor}}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
                                                 <TextBlock Text="{Binding AheadBy, StringFormat='↑{0}'}"
-                                                           Foreground="#7ED321" FontSize="10" />
+                                                           Foreground="#7ED321" FontSize="10"
+                                                           IsVisible="{Binding AheadBy, Converter={StaticResource IntToBool}}" />
                                                 <TextBlock Text="{Binding BehindBy, StringFormat='↓{0}'}"
-                                                           Foreground="#F5A623" FontSize="10" />
+                                                           Foreground="#F5A623" FontSize="10"
+                                                           IsVisible="{Binding BehindBy, Converter={StaticResource IntToBool}}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
