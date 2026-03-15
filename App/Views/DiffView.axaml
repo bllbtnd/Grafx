@@ -29,8 +29,10 @@
                                                IsVisible="{Binding IsRenamed}" FontSize="11" />
                                     <TextBlock Text="{Binding NewPath}" Foreground="#C0C0D0" FontSize="12"
                                                TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="[binary]" Foreground="#808090" FontSize="10"
-                                               IsVisible="{Binding IsBinary}" />
+                                    <Border IsVisible="{Binding IsBinary}"
+                                            Background="#2A2A2A" CornerRadius="3" Padding="4,1">
+                                        <TextBlock Text="binary" Foreground="#808090" FontSize="10" />
+                                    </Border>
                                 </StackPanel>
                             </Border>
                         </DataTemplate>
