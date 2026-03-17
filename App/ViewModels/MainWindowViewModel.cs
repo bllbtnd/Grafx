@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Grafx.App.Services;
 using Grafx.Core.Diff;
 using Grafx.Core.Git;
 using Grafx.Core.Graph;
@@ -12,6 +13,7 @@ namespace Grafx.App.ViewModels;
 public partial class MainWindowViewModel : ObservableObject
 {
     private readonly RepositoryService _repo = new();
+    private AppSettings _settings = SettingsService.Load();
 
     [ObservableProperty] private string _repositoryName = "No repository open";
     [ObservableProperty] private string _repositoryPath = "";
@@ -45,6 +47,11 @@ public partial class MainWindowViewModel : ObservableObject
         GraphViewModel.CommitSelected += OnCommitSelected;
         WorkingAreaViewModel.StatusChanged += async () => await RefreshStatusAsync();
         CreateBranchViewModel.Created += async () => await RefreshAllAsync();
+
+        RemoteUsername = _settings.RemoteUsername ?? "";
+
+        if (!string.IsNullOrEmpty(_settings.LastRepositoryPath))
+            _ = OpenRepositoryByPathAsync(_settings.LastRepositoryPath);
     }
 
     public async Task OpenRepositoryAsync(IStorageFolder? folder)
@@ -76,6 +83,9 @@ public partial class MainWindowViewModel : ObservableObject
             var nameResult = _repo.GetRepositoryName();
             RepositoryName = nameResult.IsSuccess ? nameResult.Value! : path;
         }
+
+        _settings = _settings with { LastRepositoryPath = path, RemoteUsername = RemoteUsername };
+        SettingsService.Save(_settings);
 
         await RefreshAllAsync();
         IsLoading = false;
