@@ -27,9 +27,13 @@ public class GraphCanvas : Control
 
         var pos = e.GetPosition(this);
         var row = (int)(pos.Y / GraphViewModel.RowHeight);
-        var commit = _vm.GetVisibleCommits(row, row).FirstOrDefault();
+        var rowClamped = Math.Max(0, Math.Min(row, _vm.TotalCommits - 1));
+        var commit = _vm.GetVisibleCommits(rowClamped, rowClamped).FirstOrDefault();
         if (commit is not null)
+        {
             _vm.SelectCommit(commit);
+            InvalidateVisual();
+        }
     }
 
     public void UpdateViewport(double top, double height)
