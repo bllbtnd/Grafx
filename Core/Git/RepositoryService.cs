@@ -356,6 +356,22 @@ public sealed class RepositoryService : IDisposable
         }
     }
 
+    public Result<IReadOnlyList<RemoteInfo>> GetRemotes()
+    {
+        if (_repo is null) return Result<IReadOnlyList<RemoteInfo>>.Fail("No repository open.");
+        try
+        {
+            var remotes = _repo.Network.Remotes
+                .Select(r => new RemoteInfo(r.Name, r.Url))
+                .ToList();
+            return Result<IReadOnlyList<RemoteInfo>>.Ok(remotes);
+        }
+        catch (Exception ex)
+        {
+            return Result<IReadOnlyList<RemoteInfo>>.Fail(ex.Message);
+        }
+    }
+
     public Result Fetch(string remoteName, CredentialsHandler credentials)
     {
         if (_repo is null) return Result.Fail("No repository open.");
