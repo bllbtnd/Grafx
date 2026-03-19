@@ -66,23 +66,17 @@ public partial class MainWindowViewModel : ObservableObject
         IsLoading = true;
         StatusMessage = "Opening repository...";
 
-        await Task.Run(() =>
+        var openResult = await Task.Run(() => _repo.Open(path));
+        if (!openResult.IsSuccess)
         {
-            var result = _repo.Open(path);
-            if (!result.IsSuccess)
-            {
-                StatusMessage = result.Error ?? "Failed to open repository.";
-                IsLoading = false;
-                return;
-            }
-        });
-
-        if (!_repo.Raw?.Info.WorkingDirectory.Equals("") ?? false)
-        {
-            RepositoryPath = path;
-            var nameResult = _repo.GetRepositoryName();
-            RepositoryName = nameResult.IsSuccess ? nameResult.Value! : path;
+            StatusMessage = openResult.Error ?? "Failed to open repository.";
+            IsLoading = false;
+            return;
         }
+
+        RepositoryPath = _repo.Raw?.Info.WorkingDirectory ?? path;
+        var nameResult = _repo.GetRepositoryName();
+        RepositoryName = nameResult.IsSuccess ? nameResult.Value! : path;
 
         _settings = _settings with { LastRepositoryPath = path, RemoteUsername = RemoteUsername };
         SettingsService.Save(_settings);
