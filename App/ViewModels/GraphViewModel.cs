@@ -9,8 +9,6 @@ namespace Grafx.App.ViewModels;
 public partial class GraphViewModel : ObservableObject
 {
     private GraphLayout? _layout;
-    private int _viewportStartRow;
-    private int _viewportEndRow;
 
     public event Action<CommitNode>? CommitSelected;
 

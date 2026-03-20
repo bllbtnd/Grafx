@@ -78,8 +78,6 @@ public class GraphCanvas : Control
             }
             else
             {
-                var midY = (fromY + toY) / 2;
-                var geo = new PathGeometry();
                 var fig = new PathFigure { StartPoint = new Point(fromX, fromY), IsClosed = false };
                 fig.Segments!.Add(new BezierSegment
                 {
@@ -87,7 +85,7 @@ public class GraphCanvas : Control
                     Point2 = new Point(toX, toY - GraphViewModel.RowHeight * 0.6),
                     Point3 = new Point(toX, toY)
                 });
-                geo.Figures.Add(fig);
+                var geo = new PathGeometry { Figures = new PathFigures { fig } };
                 context.DrawGeometry(null, pen, geo);
             }
         }
