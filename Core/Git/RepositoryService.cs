@@ -356,6 +356,34 @@ public sealed class RepositoryService : IDisposable
         }
     }
 
+    public Result<CommitDetail> GetCommitDetail(string sha)
+    {
+        if (_repo is null) return Result<CommitDetail>.Fail("No repository open.");
+        try
+        {
+            var commit = _repo.Lookup<LibGit2Sharp.Commit>(sha);
+            if (commit is null) return Result<CommitDetail>.Fail("Commit not found.");
+
+            var diffResult = Diff.DiffService.GetCommitDiff(_repo, sha);
+            var files = diffResult.IsSuccess ? diffResult.Value! : Array.Empty<Models.FileDiff>();
+
+            return Result<CommitDetail>.Ok(new CommitDetail(
+                commit.Sha,
+                commit.Message,
+                commit.Author.Name,
+                commit.Author.Email,
+                commit.Author.When,
+                commit.Committer.When,
+                commit.Parents.Select(p => p.Sha).ToArray(),
+                files
+            ));
+        }
+        catch (Exception ex)
+        {
+            return Result<CommitDetail>.Fail(ex.Message);
+        }
+    }
+
     public Result<IReadOnlyList<RemoteInfo>> GetRemotes()
     {
         if (_repo is null) return Result<IReadOnlyList<RemoteInfo>>.Fail("No repository open.");
