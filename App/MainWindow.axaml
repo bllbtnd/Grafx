@@ -36,6 +36,10 @@
                            Text="{Binding CurrentBranch}" Margin="4,0" />
                 <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}"
                              Width="60" Height="4" Margin="8,0" />
+                <TextBlock VerticalAlignment="Center" Foreground="#505060" FontSize="11"
+                           Text="{Binding GraphViewModel.TotalCommits, StringFormat='{}{0} commits'}"
+                           Margin="8,0"
+                           IsVisible="{Binding GraphViewModel.TotalCommits, Converter={StaticResource IntToBool}}" />
             </StackPanel>
         </Border>
 
