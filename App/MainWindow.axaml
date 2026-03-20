@@ -13,6 +13,13 @@
         MinHeight="600"
         Background="#12121C">
 
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Meta+R" Command="{Binding FetchCommand}" />
+        <KeyBinding Gesture="Meta+Shift+P" Command="{Binding PushCommand}" />
+        <KeyBinding Gesture="Meta+Shift+L" Command="{Binding PullCommand}" />
+        <KeyBinding Gesture="Meta+B" Command="{Binding ShowCreateBranchCommand}" />
+    </Window.KeyBindings>
+
     <Panel>
     <Grid RowDefinitions="Auto,*,Auto">
 
