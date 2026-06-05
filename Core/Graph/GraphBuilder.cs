@@ -49,9 +49,6 @@ public static class GraphBuilder
         for (var i = 0; i < allCommits.Count; i++)
             shaToRow[allCommits[i].Sha] = i;
 
-        var branchRefs = repo.Branches.ToDictionary(b => b.Tip?.Sha ?? "", b => b);
-        var tagRefs = repo.Tags.ToDictionary(t => (t.Target as LibGit2Sharp.Commit)?.Sha ?? "", t => t);
-
         var headSha = repo.Head.Tip?.Sha ?? "";
 
         var branchNames = new Dictionary<string, List<string>>();
