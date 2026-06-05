@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Grafx.Core.Git;
@@ -9,10 +10,11 @@ public partial class MergeBranchViewModel : ObservableObject
 {
     private readonly RepositoryService _repo;
 
-    [ObservableProperty] private string _sourceBranch = "";
+    [ObservableProperty] private string? _selectedBranch;
     [ObservableProperty] private string _statusMessage = "";
     [ObservableProperty] private bool _isVisible;
-    [ObservableProperty] private bool _hasConflicts;
+
+    public ObservableCollection<string> AvailableBranches { get; } = [];
 
     public event Func<Task>? MergeCompleted;
 
@@ -21,21 +23,24 @@ public partial class MergeBranchViewModel : ObservableObject
         _repo = repo;
     }
 
-    public void Show(string branch)
+    public void Show(IEnumerable<string> branches)
     {
-        SourceBranch = branch;
+        AvailableBranches.Clear();
+        foreach (var b in branches)
+            AvailableBranches.Add(b);
+
+        SelectedBranch = AvailableBranches.FirstOrDefault();
         StatusMessage = "";
-        HasConflicts = false;
         IsVisible = true;
     }
 
     [RelayCommand]
     private async Task MergeAsync()
     {
-        if (_repo.Raw is null) return;
+        if (_repo.Raw is null || SelectedBranch is null) return;
 
         var result = await Task.Run(() =>
-            _repo.MergeBranch(SourceBranch, "Botond Balla", "ballabotond@ballabotond.com"));
+            _repo.MergeBranch(SelectedBranch, "Botond Balla", "ballabotond@ballabotond.com"));
 
         if (!result.IsSuccess)
         {
@@ -46,14 +51,12 @@ public partial class MergeBranchViewModel : ObservableObject
         switch (result.Value!.Status)
         {
             case MergeStatus.Conflicts:
-                HasConflicts = true;
                 StatusMessage = "Conflicts detected. Resolve them before committing.";
                 if (MergeCompleted is not null) await MergeCompleted.Invoke();
                 IsVisible = false;
                 break;
             case MergeStatus.UpToDate:
                 StatusMessage = "Already up to date.";
-                IsVisible = false;
                 break;
             case MergeStatus.FastForward:
             case MergeStatus.NonFastForward:

@@ -32,6 +32,8 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private bool _isPatDialogVisible;
     [ObservableProperty] private string _remoteUsername = "";
     [ObservableProperty] private CreateBranchViewModel _createBranchViewModel;
+    [ObservableProperty] private MergeBranchViewModel _mergeBranchViewModel;
+    [ObservableProperty] private RebaseViewModel _rebaseViewModel;
 
     public ObservableCollection<BranchInfo> Branches { get; } = [];
     public ObservableCollection<StashInfo> Stashes { get; } = [];
@@ -42,11 +44,15 @@ public partial class MainWindowViewModel : ObservableObject
         DiffViewModel = new DiffViewModel();
         ConflictViewModel = new ConflictViewModel();
         CreateBranchViewModel = new CreateBranchViewModel(_repo);
+        MergeBranchViewModel = new MergeBranchViewModel(_repo);
+        RebaseViewModel = new RebaseViewModel(_repo);
         WorkingAreaViewModel = new WorkingAreaViewModel(_repo);
 
         GraphViewModel.CommitSelected += OnCommitSelected;
         WorkingAreaViewModel.StatusChanged += async () => await RefreshStatusAsync();
         CreateBranchViewModel.Created += async () => await RefreshAllAsync();
+        MergeBranchViewModel.MergeCompleted += async () => await RefreshAllAsync();
+        RebaseViewModel.RebaseCompleted += async () => await RefreshAllAsync();
 
         RemoteUsername = _settings.RemoteUsername ?? "";
 
@@ -164,6 +170,29 @@ public partial class MainWindowViewModel : ObservableObject
     private void ShowCreateBranch()
     {
         CreateBranchViewModel.Show(SelectedCommit?.Sha);
+    }
+
+    [RelayCommand]
+    private void ShowMerge()
+    {
+        if (_repo.Raw is null) return;
+        var current = _repo.Raw.Head.FriendlyName;
+        var others = Branches
+            .Where(b => !b.IsRemote && b.Name != current)
+            .Select(b => b.Name);
+        MergeBranchViewModel.Show(others);
+    }
+
+    [RelayCommand]
+    private void ShowRebase()
+    {
+        if (_repo.Raw is null) return;
+        var others = Branches
+            .Where(b => !b.IsRemote && !b.IsHead)
+            .Select(b => b.Name)
+            .FirstOrDefault();
+        if (others is null) { StatusMessage = "No other branch to rebase onto."; return; }
+        RebaseViewModel.Load(others);
     }
 
     [RelayCommand]
