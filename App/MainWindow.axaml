@@ -219,39 +219,5 @@
         </Border>
     </Panel>
 
-    <!-- PAT dialog overlay -->
-    <Panel IsVisible="{Binding IsPatDialogVisible}" Background="#80000014">
-        <Border Background="#1E1E30" CornerRadius="8" Padding="20"
-                MaxWidth="340" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <StackPanel Spacing="12">
-                <TextBlock Text="GitHub Personal Access Token"
-                           Foreground="#E0E0F0" FontSize="15" FontWeight="SemiBold" />
-                <TextBlock Text="Required for push/pull operations."
-                           Foreground="#808090" FontSize="12" />
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Username" Foreground="#808090" FontSize="11" />
-                    <TextBox Text="{Binding RemoteUsername}"
-                             Background="#12121C" Foreground="#E0E0F0"
-                             FontSize="13" Padding="8,6" />
-                </StackPanel>
-                <StackPanel Spacing="4">
-                    <TextBlock Text="Token" Foreground="#808090" FontSize="11" />
-                    <TextBox Text="{Binding PatInput}"
-                             PasswordChar="•"
-                             Background="#12121C" Foreground="#E0E0F0"
-                             FontSize="13" Padding="8,6" />
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
-                    <Button Content="Cancel" Command="{Binding CancelPatCommand}"
-                            Background="#2A2A3A" Foreground="#C0C0D0"
-                            Padding="12,6" FontSize="12" />
-                    <Button Content="Save" Command="{Binding SavePatCommand}"
-                            Background="#4A9EF5" Foreground="White"
-                            Padding="12,6" FontSize="12" />
-                </StackPanel>
-            </StackPanel>
-        </Border>
-    </Panel>
-
     </Panel>
 </Window>

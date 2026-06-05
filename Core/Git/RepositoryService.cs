@@ -1,6 +1,5 @@
 using Grafx.Core.Models;
 using LibGit2Sharp;
-using LibGit2Sharp.Handlers;
 
 namespace Grafx.Core.Git;
 
@@ -300,55 +299,28 @@ public sealed class RepositoryService : IDisposable
         }
     }
 
-    public Result Push(string remoteName, string branchName, CredentialsHandler credentials)
+    public Result Push(string remoteName, string branchName) =>
+        RunGit("push", remoteName, branchName);
+
+    public Result Pull() => RunGit("pull");
+
+    public Result RunGit(params string[] args)
     {
         if (_repo is null) return Result.Fail("No repository open.");
         try
         {
-            var remote = _repo.Network.Remotes[remoteName];
-            if (remote is null) return Result.Fail($"Remote '{remoteName}' not found.");
-
-            var options = new PushOptions { CredentialsProvider = credentials };
-            _repo.Network.Push(remote, $"refs/heads/{branchName}", options);
-            return Result.Ok();
-        }
-        catch (Exception ex)
-        {
-            return Result.Fail(ex.Message);
-        }
-    }
-
-    public Result Pull(string remoteName, string authorName, string authorEmail, CredentialsHandler credentials)
-    {
-        if (_repo is null) return Result.Fail("No repository open.");
-        try
-        {
-            var sig = new Signature(authorName, authorEmail, DateTimeOffset.Now);
-            var options = new PullOptions
+            var psi = new System.Diagnostics.ProcessStartInfo("git")
             {
-                FetchOptions = new FetchOptions { CredentialsProvider = credentials },
-                MergeOptions = new MergeOptions { FastForwardStrategy = FastForwardStrategy.FastForwardOnly }
+                WorkingDirectory = _repo.Info.WorkingDirectory,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false
             };
-            Commands.Pull(_repo, sig, options);
-            return Result.Ok();
-        }
-        catch (NonFastForwardException)
-        {
-            var sig = new Signature(authorName, authorEmail, DateTimeOffset.Now);
-            var options = new PullOptions
-            {
-                FetchOptions = new FetchOptions { CredentialsProvider = credentials },
-                MergeOptions = new MergeOptions { FastForwardStrategy = FastForwardStrategy.NoFastForward }
-            };
-            try
-            {
-                Commands.Pull(_repo, sig, options);
-                return Result.Ok();
-            }
-            catch (Exception ex2)
-            {
-                return Result.Fail(ex2.Message);
-            }
+            foreach (var arg in args) psi.ArgumentList.Add(arg);
+            using var proc = System.Diagnostics.Process.Start(psi)!;
+            var stderr = proc.StandardError.ReadToEnd();
+            proc.WaitForExit();
+            return proc.ExitCode == 0 ? Result.Ok() : Result.Fail(stderr.Trim());
         }
         catch (Exception ex)
         {
@@ -400,23 +372,7 @@ public sealed class RepositoryService : IDisposable
         }
     }
 
-    public Result Fetch(string remoteName, CredentialsHandler credentials)
-    {
-        if (_repo is null) return Result.Fail("No repository open.");
-        try
-        {
-            var remote = _repo.Network.Remotes[remoteName];
-            if (remote is null) return Result.Fail($"Remote '{remoteName}' not found.");
-            var options = new FetchOptions { CredentialsProvider = credentials };
-            var refSpecs = remote.FetchRefSpecs.Select(r => r.Specification);
-            Commands.Fetch(_repo, remote.Name, refSpecs, options, null);
-            return Result.Ok();
-        }
-        catch (Exception ex)
-        {
-            return Result.Fail(ex.Message);
-        }
-    }
+    public Result Fetch(string remoteName) => RunGit("fetch", remoteName);
 
     public Result<IReadOnlyList<ConflictFile>> GetConflicts()
     {

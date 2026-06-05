@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using Grafx.App.Services;
 using Grafx.Core.Diff;
 using Grafx.Core.Git;
-using Grafx.Core.Graph;
 using Grafx.Core.Models;
 
 namespace Grafx.App.ViewModels;
@@ -28,9 +27,6 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private bool _isDiffViewVisible;
     [ObservableProperty] private bool _isRebaseViewVisible;
     [ObservableProperty] private WorkingAreaViewModel _workingAreaViewModel;
-    [ObservableProperty] private string _patInput = "";
-    [ObservableProperty] private bool _isPatDialogVisible;
-    [ObservableProperty] private string _remoteUsername = "";
     [ObservableProperty] private CreateBranchViewModel _createBranchViewModel;
     [ObservableProperty] private MergeBranchViewModel _mergeBranchViewModel;
     [ObservableProperty] private RebaseViewModel _rebaseViewModel;
@@ -53,8 +49,6 @@ public partial class MainWindowViewModel : ObservableObject
         CreateBranchViewModel.Created += async () => await RefreshAllAsync();
         MergeBranchViewModel.MergeCompleted += async () => await RefreshAllAsync();
         RebaseViewModel.RebaseCompleted += async () => await RefreshAllAsync();
-
-        RemoteUsername = _settings.RemoteUsername ?? "";
 
         if (!string.IsNullOrEmpty(_settings.LastRepositoryPath))
             _ = OpenRepositoryByPathAsync(_settings.LastRepositoryPath);
@@ -84,7 +78,7 @@ public partial class MainWindowViewModel : ObservableObject
         var nameResult = _repo.GetRepositoryName();
         RepositoryName = nameResult.IsSuccess ? nameResult.Value! : path;
 
-        _settings = _settings with { LastRepositoryPath = path, RemoteUsername = RemoteUsername };
+        _settings = _settings with { LastRepositoryPath = path };
         SettingsService.Save(_settings);
 
         await RefreshAllAsync();
@@ -201,11 +195,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (_repo.Raw is null) { StatusMessage = "No repository open."; return; }
         IsLoading = true;
         StatusMessage = "Fetching...";
-
-        var creds = GetCredentials();
-        if (creds is null) { ShowPatDialog(); IsLoading = false; return; }
-
-        var result = await Task.Run(() => _repo.Fetch("origin", creds));
+        var result = await Task.Run(() => _repo.Fetch("origin"));
         StatusMessage = result.IsSuccess ? "Fetch complete." : result.Error!;
         if (result.IsSuccess) await RefreshAllAsync();
         IsLoading = false;
@@ -217,11 +207,7 @@ public partial class MainWindowViewModel : ObservableObject
         if (_repo.Raw is null) { StatusMessage = "No repository open."; return; }
         IsLoading = true;
         StatusMessage = "Pulling...";
-
-        var creds = GetCredentials();
-        if (creds is null) { ShowPatDialog(); IsLoading = false; return; }
-
-        var result = await Task.Run(() => _repo.Pull("origin", "Botond Balla", "ballabotond@ballabotond.com", creds));
+        var result = await Task.Run(() => _repo.Pull());
         StatusMessage = result.IsSuccess ? "Pull complete." : result.Error!;
         if (result.IsSuccess) await RefreshAllAsync();
         IsLoading = false;
@@ -233,12 +219,8 @@ public partial class MainWindowViewModel : ObservableObject
         if (_repo.Raw is null) { StatusMessage = "No repository open."; return; }
         IsLoading = true;
         StatusMessage = "Pushing...";
-
-        var creds = GetCredentials();
-        if (creds is null) { ShowPatDialog(); IsLoading = false; return; }
-
         var branchName = _repo.Raw.Head.FriendlyName ?? "";
-        var result = await Task.Run(() => _repo.Push("origin", branchName, creds));
+        var result = await Task.Run(() => _repo.Push("origin", branchName));
         StatusMessage = result.IsSuccess ? "Push complete." : result.Error!;
         if (result.IsSuccess) await RefreshAllAsync();
         IsLoading = false;
@@ -282,46 +264,4 @@ public partial class MainWindowViewModel : ObservableObject
         if (result.IsSuccess) await RefreshBranchesAsync();
     }
 
-    [RelayCommand]
-    private void SavePat()
-    {
-        if (string.IsNullOrEmpty(RemoteUsername) || string.IsNullOrEmpty(PatInput)) return;
-        KeychainService.SaveToken(RemoteUsername, PatInput);
-        PatInput = "";
-        IsPatDialogVisible = false;
-        StatusMessage = "Token saved.";
-    }
-
-    [RelayCommand]
-    private void CancelPat()
-    {
-        PatInput = "";
-        IsPatDialogVisible = false;
-    }
-
-    private void ShowPatDialog()
-    {
-        IsPatDialogVisible = true;
-        StatusMessage = "GitHub PAT required for remote operations.";
-    }
-
-    private LibGit2Sharp.Handlers.CredentialsHandler? GetCredentials()
-    {
-        if (_repo.Raw is null) return null;
-
-        var remotes = _repo.Raw.Network.Remotes.ToList();
-        if (remotes.Count == 0) return null;
-
-        var remote = remotes[0];
-        var uri = new Uri(remote.Url);
-        var user = uri.UserInfo.Split(':')[0];
-        if (string.IsNullOrEmpty(user)) user = RemoteUsername;
-
-        var tokenResult = KeychainService.GetToken(user);
-        if (!tokenResult.IsSuccess) return null;
-
-        var token = tokenResult.Value!;
-        return (url, fromUrl, types) =>
-            new LibGit2Sharp.UsernamePasswordCredentials { Username = token, Password = "" };
-    }
 }
