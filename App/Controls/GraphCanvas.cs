@@ -78,13 +78,29 @@ public class GraphCanvas : Control
             }
             else
             {
+                var elbowY = fromY + GraphViewModel.RowHeight;
                 var fig = new PathFigure { StartPoint = new Point(fromX, fromY), IsClosed = false };
-                fig.Segments!.Add(new BezierSegment
+
+                if (toY <= elbowY)
                 {
-                    Point1 = new Point(fromX, fromY + GraphViewModel.RowHeight * 0.6),
-                    Point2 = new Point(toX, toY - GraphViewModel.RowHeight * 0.6),
-                    Point3 = new Point(toX, toY)
-                });
+                    fig.Segments!.Add(new BezierSegment
+                    {
+                        Point1 = new Point(fromX, fromY + GraphViewModel.RowHeight * 0.5),
+                        Point2 = new Point(toX, toY - GraphViewModel.RowHeight * 0.5),
+                        Point3 = new Point(toX, toY)
+                    });
+                }
+                else
+                {
+                    fig.Segments!.Add(new BezierSegment
+                    {
+                        Point1 = new Point(fromX, fromY + GraphViewModel.RowHeight * 0.4),
+                        Point2 = new Point(toX, elbowY - GraphViewModel.RowHeight * 0.4),
+                        Point3 = new Point(toX, elbowY)
+                    });
+                    fig.Segments.Add(new LineSegment { Point = new Point(toX, toY) });
+                }
+
                 var geo = new PathGeometry { Figures = new PathFigures { fig } };
                 context.DrawGeometry(null, pen, geo);
             }
@@ -174,21 +190,7 @@ public class GraphCanvas : Control
             ? (commit.BranchNames.Take(3).Sum(n => n.Length * 7.2 + 12) +
                commit.TagNames.Take(2).Sum(n => n.Length * 7.2 + 12))
             : 0;
-
         var textX = x + tagOffset;
-        var maxW = Math.Max(10, Bounds.Width - textX - 8);
-
-        IBrush foreground = isSelected ? Brushes.White : new SolidColorBrush(Color.Parse("#D0D0E0"));
-        var ft = new FormattedText(commit.Message,
-            System.Globalization.CultureInfo.CurrentCulture,
-            FlowDirection.LeftToRight,
-            Typeface.Default,
-            12,
-            foreground);
-
-        ft.MaxTextWidth = maxW;
-        ft.MaxLineCount = 1;
-        context.DrawText(ft, new Point(textX, y - 7));
 
         var shaFt = new FormattedText(commit.ShortSha,
             System.Globalization.CultureInfo.CurrentCulture,
@@ -197,16 +199,34 @@ public class GraphCanvas : Control
             10,
             new SolidColorBrush(Color.Parse("#606080")));
 
-        var rightX = Bounds.Width - shaFt.Width - 8;
-        context.DrawText(shaFt, new Point(rightX, y - 6));
-
         var timeFt = new FormattedText(commit.AuthorDate.ToString("MMM dd"),
             System.Globalization.CultureInfo.CurrentCulture,
             FlowDirection.LeftToRight,
             Typeface.Default,
             10,
             new SolidColorBrush(Color.Parse("#505060")));
-        context.DrawText(timeFt, new Point(rightX - timeFt.Width - 12, y - 6));
+
+        var shaX = Bounds.Width - shaFt.Width - 8;
+        var timeX = shaX - timeFt.Width - 10;
+        var rightEdge = timeX - 8;
+
+        var maxW = Math.Max(10, rightEdge - textX);
+        IBrush foreground = isSelected ? Brushes.White : new SolidColorBrush(Color.Parse("#D0D0E0"));
+
+        var ft = new FormattedText(commit.Message,
+            System.Globalization.CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            Typeface.Default,
+            12,
+            foreground)
+        {
+            MaxTextWidth = maxW,
+            MaxLineCount = 1
+        };
+        context.DrawText(ft, new Point(textX, y - 7));
+
+        context.DrawText(shaFt, new Point(shaX, y - 6));
+        context.DrawText(timeFt, new Point(timeX, y - 6));
     }
 
     private double GetLaneX(int lane) =>

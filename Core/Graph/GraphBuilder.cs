@@ -17,15 +17,15 @@ public static class GraphBuilder
         var allCommits = new List<LibGit2Sharp.Commit>();
         var seen = new HashSet<string>();
 
-        var tips = repo.Refs
-            .Where(r => !r.IsTag)
-            .Select(r => r.ResolveToDirectReference()?.Target as LibGit2Sharp.Commit)
-            .Where(c => c is not null)
-            .Cast<LibGit2Sharp.Commit>()
-            .ToList();
-
-        if (repo.Head.Tip is not null && !tips.Contains(repo.Head.Tip))
-            tips.Insert(0, repo.Head.Tip);
+        // Use local branches + HEAD as tips. Remote-tracking refs would each claim a
+        // lane slot even when they're just a few commits behind their local counterpart,
+        // pushing unrelated branches to unnecessarily wide lanes. Commits reachable only
+        // via remote branches are discovered naturally through parent traversal.
+        var tips = new List<LibGit2Sharp.Commit>();
+        if (repo.Head.Tip is not null)
+            tips.Add(repo.Head.Tip);
+        foreach (var b in repo.Branches.Where(b => !b.IsRemote && b.Tip is not null))
+            tips.Add(b.Tip!);
 
         var queue = new PriorityQueue<LibGit2Sharp.Commit, long>();
         foreach (var tip in tips)
