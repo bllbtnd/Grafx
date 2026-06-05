@@ -1,7 +1,9 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Grafx.App.ViewModels;
+using Grafx.Core.Models;
 
 namespace Grafx.App;
 
@@ -20,5 +22,11 @@ public partial class MainWindow : Window
 
         if (DataContext is MainWindowViewModel vm)
             await vm.OpenRepositoryAsync(folders[0]);
+    }
+
+    private void OnBranchTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Control { DataContext: BranchInfo branch } && DataContext is MainWindowViewModel vm)
+            vm.CheckoutBranchCommand.Execute(branch.Name);
     }
 }
